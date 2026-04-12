@@ -484,14 +484,12 @@ class _ActionButtons extends StatelessWidget {
   void _addNoteDialog(BuildContext context) {
     final textController = TextEditingController();
     final subController = TextEditingController();
-    String selectedCategory = 'Vorlieben';
+    String selectedCategory = 'Erinnerung';
     DateTime? reminderDate;
     final categories = [
+      'Erinnerung',
       'Vorlieben',
-      'Abneigungen',
-      'Geschenkidee',
-      'Vorhaben',
-      'Geburtstag',
+      'Geburtstag/Geschenk',
       'Weblink',
       'Sonstiges',
     ];
@@ -540,7 +538,7 @@ class _ActionButtons extends StatelessWidget {
                   ),
                   autofocus: true,
                 ),
-                if (selectedCategory != 'Vorhaben') ...[
+                if (selectedCategory != 'Erinnerung') ...[
                   const SizedBox(height: 8),
                   TextField(
                     controller: subController,
@@ -550,7 +548,7 @@ class _ActionButtons extends StatelessWidget {
                     ),
                   ),
                 ],
-                if (selectedCategory == 'Vorhaben') ...[
+                if (selectedCategory == 'Erinnerung') ...[
                   const SizedBox(height: 12),
                   const Text(
                     'Erinnerung ab (optional)',
@@ -598,11 +596,11 @@ class _ActionButtons extends StatelessWidget {
                   ..text = textController.text
                   ..subText = subController.text
                   ..createdAt = DateTime.now()
-                  ..reminderDate = selectedCategory == 'Vorhaben'
+                  ..reminderDate = selectedCategory == 'Erinnerung'
                       ? reminderDate
                       : null;
                 onNoteAdded(note);
-                if (selectedCategory == 'Vorhaben' && reminderDate != null) {
+                if (selectedCategory == 'Erinnerung' && reminderDate != null) {
                   TimeOfDay? selectedTime = const TimeOfDay(hour: 9, minute: 0);
                   final exportNow = await showDialog<bool>(
                     context: context,
@@ -672,7 +670,7 @@ class _ActionButtons extends StatelessWidget {
                       title: '${textController.text} mit ${friend.name}',
                       date: exportDate,
                       location: '',
-                      description: 'Vorhaben – Freundschafts-Manager',
+                      description: 'Erinnerung – Freundschafts-Manager',
                     );
                   }
                 } else {
@@ -1132,11 +1130,9 @@ class _NotesCard extends StatelessWidget {
     String selectedCategory = note.category;
     DateTime? reminderDate = note.reminderDate;
     final categories = [
+      'Erinnerung',
       'Vorlieben',
-      'Abneigungen',
-      'Geschenkidee',
-      'Vorhaben',
-      'Geburtstag',
+      'Geburtstag/Geschenk',
       'Weblink',
       'Sonstiges',
     ];
@@ -1179,7 +1175,7 @@ class _NotesCard extends StatelessWidget {
                   ),
                   autofocus: true,
                 ),
-                if (selectedCategory != 'Vorhaben') ...[
+                if (selectedCategory != 'Erinnerung') ...[
                   const SizedBox(height: 8),
                   TextField(
                     controller: subController,
@@ -1189,7 +1185,7 @@ class _NotesCard extends StatelessWidget {
                     ),
                   ),
                 ],
-                if (selectedCategory == 'Vorhaben') ...[
+                if (selectedCategory == 'Erinnerung') ...[
                   const SizedBox(height: 12),
                   const Text(
                     'Erinnerung ab (optional)',
@@ -1234,7 +1230,7 @@ class _NotesCard extends StatelessWidget {
                 note.category = selectedCategory;
                 note.text = textController.text;
                 note.subText = subController.text;
-                note.reminderDate = selectedCategory == 'Vorhaben'
+                note.reminderDate = selectedCategory == 'Erinnerung'
                     ? reminderDate
                     : null;
                 await friend.save();

@@ -34,7 +34,7 @@ class RemindersScreen extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 80),
         children: [
           if (vorhaben.isNotEmpty) ...[
-            _SectionLabel(text: 'Vorhaben fällig', color: AppTheme.amber),
+            _SectionLabel(text: 'Erinnerungen fällig', color: AppTheme.amber),
             ...vorhaben.map((v) {
               final friend = v['friend'] as Friend;
               final note = v['note'] as FriendNote;
@@ -46,7 +46,7 @@ class RemindersScreen extends StatelessWidget {
                       date: note.reminderDate ?? DateTime.now(),
                       location: '',
                       description:
-                          'Vorhaben mit ${friend.name} – Freundschafts-Manager',
+                          'Erinnerung mit ${friend.name} – Freundschafts-Manager',
                     );
                   },
                   borderRadius: BorderRadius.circular(12),

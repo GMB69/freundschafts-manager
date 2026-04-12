@@ -103,15 +103,21 @@ class DatabaseService {
       ]
       ..notes = [
         FriendNote()
-          ..category = 'Geburtstag'
-          ..text = '3. April'
-          ..subText = 'mag Craft Beer, Berge, Klettern'
+          ..category = 'Vorlieben'
+          ..text = 'Craft Beer, Berge, Klettern'
+          ..subText = ''
           ..createdAt = DateTime.now(),
         FriendNote()
-          ..category = 'Geschenkidee'
-          ..text = 'Craft-Beer-Set Salzburger Brauerei'
-          ..subText = '~35€ · noch nicht gekauft'
+          ..category = 'Geburtstag/Geschenk'
+          ..text = 'Geburtstag: 3. April'
+          ..subText = 'Craft-Beer-Set Salzburger Brauerei, ~35€'
           ..createdAt = DateTime.now(),
+        FriendNote()
+          ..category = 'Erinnerung'
+          ..text = 'Gemeinsam Klettern gehen'
+          ..subText = ''
+          ..createdAt = DateTime.now()
+          ..reminderDate = null,
       ];
 
     final sarah = Friend()
@@ -634,7 +640,7 @@ END:VCALENDAR''';
     final result = <Map<String, dynamic>>[];
     for (final friend in getAllFriends()) {
       for (final note in friend.notes) {
-        if (note.category == 'Vorhaben' &&
+        if (note.category == 'Erinnerung' &&
             note.reminderDate != null &&
             !note.reminderDate!.isAfter(today)) {
           result.add({'friend': friend, 'note': note});

@@ -3,6 +3,8 @@ import '../services/database_service.dart';
 import '../app_theme.dart';
 import 'import_contacts_screen.dart';
 import 'import_birthdays_screen.dart';
+import 'package:http/http.dart' as http;
+import 'package:webdav_client/webdav_client.dart' as webdav;
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -20,7 +22,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          _SectionHeader(title: 'Server-Sync'),
+          _SectionHeader(
+            title: 'Server-Sync (Heimnetz: Samba, NAS, Raspberry Pi)',
+          ),
           Card(
             child: Column(
               children: [
@@ -77,7 +81,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ),
           const SizedBox(height: 16),
-          _SectionHeader(title: 'Owncloud / Nextcloud'),
+          _SectionHeader(title: 'Cloud-Sync (Owncloud, Nextcloud)'),
           Card(
             child: Column(
               children: [
@@ -192,7 +196,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ),
           const SizedBox(height: 16),
-          _SectionHeader(title: 'Daten'),
+          _SectionHeader(title: 'Lokale Sicherung'),
           Card(
             child: Column(
               children: [
@@ -312,6 +316,46 @@ class _SettingsScreenState extends State<SettingsScreen> {
               style: TextStyle(color: AppTheme.redColor),
             ),
           ),
+          TextButton.icon(
+            icon: const Icon(Icons.wifi_find_outlined),
+            label: const Text('Verbindung testen'),
+            onPressed: () async {
+              final url = controller.text.trim();
+              if (url.isEmpty) return;
+              try {
+                final response = await http
+                    .get(Uri.parse('$url/timestamp'))
+                    .timeout(const Duration(seconds: 5));
+                if (context.mounted) {
+                  Navigator.pop(context);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        response.statusCode == 200
+                            ? '✓ Verbindung erfolgreich!'
+                            : '✗ Server antwortet nicht korrekt',
+                      ),
+                      backgroundColor: response.statusCode == 200
+                          ? AppTheme.teal
+                          : AppTheme.redColor,
+                      duration: const Duration(seconds: 3),
+                    ),
+                  );
+                }
+              } catch (e) {
+                if (context.mounted) {
+                  Navigator.pop(context);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('✗ Server nicht erreichbar'),
+                      backgroundColor: AppTheme.redColor,
+                      duration: Duration(seconds: 3),
+                    ),
+                  );
+                }
+              }
+            },
+          ),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: AppTheme.purple),
             onPressed: () async {
@@ -398,6 +442,49 @@ class _SettingsScreenState extends State<SettingsScreen> {
           TextButton(
             onPressed: () => Navigator.pop(context),
             child: const Text('Abbrechen'),
+          ),
+          TextButton.icon(
+            icon: const Icon(Icons.wifi_find_outlined),
+            label: const Text('Verbindung testen'),
+            onPressed: () async {
+              final url = urlController.text.trim();
+              final user = userController.text.trim();
+              final pass = passController.text;
+              final path = pathController.text.trim();
+              if (url.isEmpty) return;
+              try {
+                final client = webdav.newClient(
+                  url,
+                  user: user,
+                  password: pass,
+                  debug: false,
+                );
+                await client.readDir(path);
+                if (context.mounted) {
+                  Navigator.pop(context);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('✓ Verbindung erfolgreich!'),
+                      backgroundColor: AppTheme.teal,
+                      duration: Duration(seconds: 3),
+                    ),
+                  );
+                }
+              } catch (e) {
+                if (context.mounted) {
+                  Navigator.pop(context);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text(
+                        '✗ Verbindung fehlgeschlagen – URL, Benutzer oder Passwort prüfen',
+                      ),
+                      backgroundColor: AppTheme.redColor,
+                      duration: Duration(seconds: 4),
+                    ),
+                  );
+                }
+              }
+            },
           ),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: AppTheme.purple),

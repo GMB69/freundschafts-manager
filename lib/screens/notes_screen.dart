@@ -60,12 +60,10 @@ class _NoteCard extends StatelessWidget {
 
   Color get _tagColor {
     switch (note.category) {
-      case 'Geburtstag':
-        return AppTheme.amberLight;
-      case 'Geschenkidee':
-        return AppTheme.tealLight;
-      case 'Unternehmung':
+      case 'Erinnerung':
         return AppTheme.purpleLight;
+      case 'Geburtstag/Geschenk':
+        return AppTheme.amberLight;
       case 'Weblink':
         return AppTheme.blueLight;
       default:
@@ -75,12 +73,10 @@ class _NoteCard extends StatelessWidget {
 
   Color get _tagTextColor {
     switch (note.category) {
-      case 'Geburtstag':
-        return AppTheme.amberDark;
-      case 'Geschenkidee':
-        return AppTheme.tealDark;
-      case 'Unternehmung':
+      case 'Erinnerung':
         return AppTheme.purpleDark;
+      case 'Geburtstag/Geschenk':
+        return AppTheme.amberDark;
       case 'Weblink':
         return AppTheme.blueDark;
       default:

@@ -1,3 +1,4 @@
+import 'lock_screen.dart';
 import 'package:flutter/material.dart';
 import '../models/friend.dart';
 import '../services/database_service.dart';
@@ -18,8 +19,35 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   int _currentTab = 0;
+  bool _requirePin = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.inactive) {
+      _requirePin = true;
+    } else if (state == AppLifecycleState.resumed && _requirePin) {
+      _requirePin = false;
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(builder: (_) => LockScreen()),
+        (route) => false,
+      );
+    }
+  }
 
   void _reload() => setState(() {});
 
