@@ -1,0 +1,314 @@
+import 'package:flutter/material.dart';
+import '../models/friend.dart';
+import '../services/database_service.dart';
+import '../app_theme.dart';
+import '../widgets/friend_card.dart';
+import 'detail_screen.dart';
+import 'notes_screen.dart';
+import 'reminders_screen.dart';
+import 'edit_friend_screen.dart';
+import 'import_contacts_screen.dart';
+import 'import_birthdays_screen.dart';
+import 'settings_screen.dart';
+
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  int _currentTab = 0;
+
+  void _reload() => setState(() {});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: IndexedStack(
+        index: _currentTab,
+        children: [
+          _FriendsTab(onReload: _reload),
+          RemindersScreen(onReload: _reload),
+          NotesScreen(onReload: _reload),
+          SettingsScreen(),
+        ],
+      ),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _currentTab,
+        backgroundColor: Colors.white,
+        indicatorColor: AppTheme.purpleLight,
+        onDestinationSelected: (i) => setState(() => _currentTab = i),
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.people_outline),
+            selectedIcon: Icon(Icons.people, color: AppTheme.purple),
+            label: 'Freunde',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.notifications_outlined),
+            selectedIcon: Icon(Icons.notifications, color: AppTheme.purple),
+            label: 'Erinnerungen',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.notes_outlined),
+            selectedIcon: Icon(Icons.notes, color: AppTheme.purple),
+            label: 'Notizen',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.settings_outlined),
+            selectedIcon: Icon(Icons.settings, color: AppTheme.purple),
+            label: 'Einstellungen',
+          ),
+        ],
+      ),
+      floatingActionButton: _currentTab == 0
+          ? FloatingActionButton(
+              backgroundColor: AppTheme.purple,
+              foregroundColor: Colors.white,
+              onPressed: () async {
+                final result = await Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const EditFriendScreen()),
+                );
+                if (result == true) _reload();
+              },
+              child: const Icon(Icons.person_add),
+            )
+          : null,
+    );
+  }
+}
+
+class _FriendsTab extends StatefulWidget {
+  final VoidCallback onReload;
+  const _FriendsTab({required this.onReload});
+
+  @override
+  State<_FriendsTab> createState() => _FriendsTabState();
+}
+
+class _FriendsTabState extends State<_FriendsTab> {
+  String _search = '';
+  bool _searching = false;
+  String _filterTag = '';
+  bool _sortAlpha = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final overdue = DatabaseService.getOverdueFriends();
+    final soon = DatabaseService.getDueSoonFriends();
+    final onTrack = DatabaseService.getOnTrackFriends();
+    final overdueCount = overdue.length;
+    final soonCount = soon.length;
+
+    final allFriends = [...overdue, ...soon, ...onTrack];
+    List<Friend>? filtered;
+    if (_search.isNotEmpty || _filterTag.isNotEmpty || _sortAlpha) {
+      filtered = allFriends.where((f) {
+        final matchSearch =
+            _search.isEmpty ||
+            f.name.toLowerCase().contains(_search.toLowerCase());
+        final matchTag = _filterTag.isEmpty || f.tags.contains(_filterTag);
+        return matchSearch && matchTag;
+      }).toList();
+      if (_sortAlpha) {
+        filtered.sort((a, b) => a.name.compareTo(b.name));
+      } else {
+        filtered.sort(
+          (a, b) => b.daysSinceContact.compareTo(a.daysSinceContact),
+        );
+      }
+    }
+
+    return Scaffold(
+      appBar: AppBar(
+        title: _searching
+            ? TextField(
+                autofocus: true,
+                decoration: const InputDecoration(
+                  hintText: 'Name suchen...',
+                  border: InputBorder.none,
+                  hintStyle: TextStyle(color: AppTheme.grey),
+                ),
+                style: const TextStyle(fontSize: 16),
+                onChanged: (v) => setState(() => _search = v),
+              )
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('Freunde'),
+                  Text(
+                    '$overdueCount überfällig · $soonCount bald fällig',
+                    style: const TextStyle(fontSize: 12, color: AppTheme.grey),
+                  ),
+                ],
+              ),
+        actions: [
+          IconButton(
+            icon: Icon(_sortAlpha ? Icons.sort_by_alpha : Icons.access_time),
+            tooltip: _sortAlpha ? 'Alphabetisch' : 'Nach Dringlichkeit',
+            onPressed: () => setState(() => _sortAlpha = !_sortAlpha),
+          ),
+          PopupMenuButton<String>(
+            icon: Icon(
+              Icons.filter_list,
+              color: _filterTag.isNotEmpty ? AppTheme.purple : null,
+            ),
+            tooltip: 'Nach Tag filtern',
+            onSelected: (v) =>
+                setState(() => _filterTag = v == _filterTag ? '' : v),
+            itemBuilder: (_) {
+              final allTags =
+                  DatabaseService.getAllFriends()
+                      .expand((f) => f.tags)
+                      .toSet()
+                      .toList()
+                    ..sort();
+              return [
+                const PopupMenuItem(value: '', child: Text('Alle anzeigen')),
+                ...allTags.map(
+                  (t) => PopupMenuItem(
+                    value: t,
+                    child: Row(
+                      children: [
+                        if (_filterTag == t)
+                          const Icon(
+                            Icons.check,
+                            size: 16,
+                            color: AppTheme.purple,
+                          ),
+                        if (_filterTag == t) const SizedBox(width: 6),
+                        Text(t),
+                      ],
+                    ),
+                  ),
+                ),
+              ];
+            },
+          ),
+          IconButton(
+            icon: Icon(_searching ? Icons.close : Icons.search),
+            onPressed: () => setState(() {
+              _searching = !_searching;
+              if (!_searching) _search = '';
+            }),
+          ),
+        ],
+      ),
+      backgroundColor: AppTheme.greyLight,
+      body: filtered != null
+          ? filtered.isEmpty
+                ? const Center(
+                    child: Text(
+                      'Kein Freund gefunden.',
+                      style: TextStyle(color: AppTheme.grey, fontSize: 15),
+                    ),
+                  )
+                : Builder(
+                    builder: (context) {
+                      final list = filtered!;
+                      return ListView.builder(
+                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 80),
+                        itemCount: list.length,
+                        itemBuilder: (context, index) => FriendCardWidget(
+                          friend: list[index],
+                          onTap: () => _openDetail(context, list[index]),
+                        ),
+                      );
+                    },
+                  )
+          : ListView(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 80),
+              children: [
+                if (overdue.isNotEmpty) ...[
+                  _SectionLabel(text: 'Überfällig', color: AppTheme.redColor),
+                  ...overdue.map(
+                    (f) => FriendCardWidget(
+                      friend: f,
+                      onTap: () => _openDetail(context, f),
+                    ),
+                  ),
+                ],
+                if (soon.isNotEmpty) ...[
+                  _SectionLabel(
+                    text: 'Demnächst fällig',
+                    color: AppTheme.purple,
+                    suffix: '(7 Tage)',
+                  ),
+                  ...soon.map(
+                    (f) => FriendCardWidget(
+                      friend: f,
+                      onTap: () => _openDetail(context, f),
+                    ),
+                  ),
+                ],
+                if (onTrack.isNotEmpty) ...[
+                  _SectionLabel(text: 'Gut im Rhythmus', color: AppTheme.teal),
+                  ...onTrack.map(
+                    (f) => FriendCardWidget(
+                      friend: f,
+                      onTap: () => _openDetail(context, f),
+                    ),
+                  ),
+                ],
+                if (overdue.isEmpty && soon.isEmpty && onTrack.isEmpty)
+                  const Center(
+                    child: Padding(
+                      padding: EdgeInsets.only(top: 80),
+                      child: Text(
+                        'Noch keine Freunde eingetragen.\nTippe auf + um zu beginnen!',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: AppTheme.grey, fontSize: 15),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+    );
+  }
+
+  void _openDetail(BuildContext context, Friend friend) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => DetailScreen(friend: friend)),
+    );
+    widget.onReload();
+  }
+}
+
+class _SectionLabel extends StatelessWidget {
+  final String text;
+  final Color color;
+  final String? suffix;
+
+  const _SectionLabel({required this.text, required this.color, this.suffix});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 16, bottom: 8),
+      child: Row(
+        children: [
+          Text(
+            text.toUpperCase(),
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w500,
+              color: color,
+              letterSpacing: 0.6,
+            ),
+          ),
+          if (suffix != null) ...[
+            const SizedBox(width: 6),
+            Text(
+              suffix!,
+              style: const TextStyle(fontSize: 11, color: AppTheme.grey),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
