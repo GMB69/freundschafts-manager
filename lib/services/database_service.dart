@@ -824,4 +824,16 @@ END:VCALENDAR''';
       return null;
     }
   }
+
+  static const String _pinTimeoutKey = 'pin_timeout';
+
+  static Future<int> getPinTimeout() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getInt(_pinTimeoutKey) ?? 0;
+  }
+
+  static Future<void> savePinTimeout(int seconds) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_pinTimeoutKey, seconds);
+  }
 }

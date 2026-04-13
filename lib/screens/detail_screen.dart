@@ -1227,6 +1227,7 @@ class _NotesCard extends StatelessWidget {
             FilledButton(
               style: FilledButton.styleFrom(backgroundColor: AppTheme.purple),
               onPressed: () async {
+                final oldDate = note.reminderDate;
                 note.category = selectedCategory;
                 note.text = textController.text;
                 note.subText = subController.text;
@@ -1234,8 +1235,86 @@ class _NotesCard extends StatelessWidget {
                     ? reminderDate
                     : null;
                 await friend.save();
-                Navigator.pop(context);
                 onChanged();
+                if (selectedCategory == 'Erinnerung' &&
+                    reminderDate != null &&
+                    reminderDate != oldDate &&
+                    context.mounted) {
+                  TimeOfDay? selectedTime = const TimeOfDay(hour: 9, minute: 0);
+                  final exportNow = await showDialog<bool>(
+                    context: context,
+                    builder: (dialogContext) => StatefulBuilder(
+                      builder: (context, setDialogState) => AlertDialog(
+                        title: const Text('Kalender-Eintrag erstellen?'),
+                        content: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              '"${textController.text}" am ${reminderDate!.day.toString().padLeft(2, '0')}.${reminderDate!.month.toString().padLeft(2, '0')}.${reminderDate!.year}',
+                            ),
+                            const SizedBox(height: 16),
+                            const Text(
+                              'Uhrzeit der Erinnerung:',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: AppTheme.grey,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            OutlinedButton.icon(
+                              onPressed: () async {
+                                final picked = await showTimePicker(
+                                  context: context,
+                                  initialTime: selectedTime!,
+                                );
+                                if (picked != null) {
+                                  setDialogState(() => selectedTime = picked);
+                                }
+                              },
+                              icon: const Icon(Icons.access_time, size: 16),
+                              label: Text(
+                                '${selectedTime!.hour.toString().padLeft(2, '0')}:${selectedTime!.minute.toString().padLeft(2, '0')} Uhr',
+                              ),
+                            ),
+                          ],
+                        ),
+                        actions: [
+                          TextButton(
+                            onPressed: () =>
+                                Navigator.pop(dialogContext, false),
+                            child: const Text('Nein'),
+                          ),
+                          FilledButton(
+                            style: FilledButton.styleFrom(
+                              backgroundColor: AppTheme.purple,
+                            ),
+                            onPressed: () => Navigator.pop(dialogContext, true),
+                            child: const Text('Ja, eintragen'),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                  if (context.mounted) Navigator.pop(context);
+                  if (exportNow == true && context.mounted) {
+                    final exportDate = DateTime(
+                      reminderDate!.year,
+                      reminderDate!.month,
+                      reminderDate!.day,
+                      selectedTime?.hour ?? 9,
+                      selectedTime?.minute ?? 0,
+                    );
+                    await DatabaseService.exportAndOpenIcs(
+                      title: '${textController.text} mit ${friend.name}',
+                      date: exportDate,
+                      location: '',
+                      description: 'Erinnerung – Freundschafts-Manager',
+                    );
+                  }
+                } else {
+                  if (context.mounted) Navigator.pop(context);
+                }
               },
               child: const Text('Speichern'),
             ),

@@ -22,6 +22,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   int _currentTab = 0;
   bool _requirePin = false;
+  DateTime? _pausedAt;
 
   @override
   void initState() {
@@ -36,16 +37,23 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }
 
   @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.paused ||
-        state == AppLifecycleState.inactive) {
-      _requirePin = true;
-    } else if (state == AppLifecycleState.resumed && _requirePin) {
-      _requirePin = false;
-      Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute(builder: (_) => LockScreen()),
-        (route) => false,
-      );
+  void didChangeAppLifecycleState(AppLifecycleState state) async {
+    if (state == AppLifecycleState.paused) {
+      _pausedAt = DateTime.now();
+    } else if (state == AppLifecycleState.resumed) {
+      if (_pausedAt != null) {
+        final timeout = await DatabaseService.getPinTimeout();
+        final elapsed = DateTime.now().difference(_pausedAt!).inSeconds;
+        if (elapsed >= timeout) {
+          if (mounted) {
+            Navigator.of(context).pushAndRemoveUntil(
+              MaterialPageRoute(builder: (_) => LockScreen()),
+              (route) => false,
+            );
+          }
+        }
+        _pausedAt = null;
+      }
     }
   }
 

@@ -259,6 +259,23 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ),
           const SizedBox(height: 16),
+          _SectionHeader(title: 'Sicherheit'),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.lock_outline, color: AppTheme.purple),
+              title: const Text('PIN-Timeout'),
+              subtitle: FutureBuilder<int>(
+                future: DatabaseService.getPinTimeout(),
+                builder: (context, snapshot) {
+                  final seconds = snapshot.data ?? 0;
+                  return Text(_timeoutLabel(seconds));
+                },
+              ),
+              trailing: const Icon(Icons.chevron_right, color: AppTheme.grey),
+              onTap: () => _editPinTimeout(context),
+            ),
+          ),
+          const SizedBox(height: 16),
           _SectionHeader(title: 'Über die App'),
           Card(
             child: ListTile(
@@ -565,6 +582,61 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
       );
     }
+  }
+
+  String _timeoutLabel(int seconds) {
+    switch (seconds) {
+      case 0:
+        return 'Sofort';
+      case 30:
+        return '30 Sekunden';
+      case 60:
+        return '1 Minute';
+      case 120:
+        return '2 Minuten';
+      default:
+        return 'Sofort';
+    }
+  }
+
+  Future<void> _editPinTimeout(BuildContext context) async {
+    final current = await DatabaseService.getPinTimeout();
+    final options = [0, 30, 60, 120];
+
+    await showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: const Text('PIN-Timeout'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: options
+              .map(
+                (seconds) => RadioListTile<int>(
+                  title: Text(_timeoutLabel(seconds)),
+                  value: seconds,
+                  groupValue: current,
+                  activeColor: AppTheme.purple,
+                  onChanged: (v) async {
+                    if (v != null) {
+                      await DatabaseService.savePinTimeout(v);
+                      if (context.mounted) {
+                        setState(() {});
+                        Navigator.pop(context);
+                      }
+                    }
+                  },
+                ),
+              )
+              .toList(),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Abbrechen'),
+          ),
+        ],
+      ),
+    );
   }
 
   Future<void> _export(BuildContext context) async {
