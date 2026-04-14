@@ -286,7 +286,7 @@ class _ImportContactsScreenState extends State<ImportContactsScreen> {
       final friend = Friend()
         ..id = '${DateTime.now().millisecondsSinceEpoch}${contact.id ?? ''}'
         ..name = name
-        ..initials = initials
+        ..initials = ''
         ..location = ''
         ..friendSince = ''
         ..birthday = ''
