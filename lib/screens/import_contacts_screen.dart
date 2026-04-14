@@ -263,7 +263,6 @@ class _ImportContactsScreenState extends State<ImportContactsScreen> {
       final name = (contact.displayName ?? '').trim();
       if (name.isEmpty) continue;
 
-      final parts = name.split(' ');
 
       final colors = ['coral', 'teal', 'amber', 'purple', 'blue'];
       final color = colors[name.codeUnitAt(0) % colors.length];

@@ -10,7 +10,7 @@ import 'package:http/http.dart' as http;
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:webdav_client/webdav_client.dart' as webdav;
-import 'dart:typed_data';
+import 'auth_service.dart';
 
 class DatabaseService {
   static const String _friendsBoxName = 'friends';
@@ -878,5 +878,72 @@ END:VCALENDAR''';
       }
     }
     return latest;
+  }
+
+  static Future<String?> exportSettings() async {
+    final prefs = await SharedPreferences.getInstance();
+    final settings = {
+      'exportedAt': DateTime.now().toIso8601String(),
+      'server_url': prefs.getString('server_url') ?? '',
+      'webdav_url': prefs.getString('webdav_url') ?? '',
+      'webdav_user': prefs.getString('webdav_user') ?? '',
+      'webdav_password': prefs.getString('webdav_password') ?? '',
+      'webdav_path': prefs.getString('webdav_path') ?? '',
+      'pin_timeout': prefs.getInt('pin_timeout') ?? 0,
+    };
+    final json = jsonEncode(settings);
+    final path = await FilePicker.saveFile(
+      dialogTitle: 'Einstellungen exportieren',
+      fileName: 'freundschafts_manager_einstellungen.json',
+      bytes: utf8.encode(json),
+    );
+    return path;
+  }
+
+  static Future<bool> importSettings() async {
+    final result = await FilePicker.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: ['json'],
+      dialogTitle: 'Einstellungen importieren',
+      withData: true,
+    );
+    if (result == null || result.files.isEmpty) return false;
+    final bytes = result.files.first.bytes;
+    if (bytes == null) return false;
+
+    final json = utf8.decode(bytes);
+    final Map<String, dynamic> settings = jsonDecode(json);
+    final prefs = await SharedPreferences.getInstance();
+
+    if (settings.containsKey('server_url'))
+      await prefs.setString('server_url', settings['server_url'] as String);
+    if (settings.containsKey('webdav_url'))
+      await prefs.setString('webdav_url', settings['webdav_url'] as String);
+    if (settings.containsKey('webdav_user'))
+      await prefs.setString('webdav_user', settings['webdav_user'] as String);
+    if (settings.containsKey('webdav_password'))
+      await prefs.setString(
+        'webdav_password',
+        settings['webdav_password'] as String,
+      );
+    if (settings.containsKey('webdav_path'))
+      await prefs.setString('webdav_path', settings['webdav_path'] as String);
+    if (settings.containsKey('pin_timeout'))
+      await prefs.setInt('pin_timeout', settings['pin_timeout'] as int);
+
+    // Server URL auch in memory aktualisieren
+    _serverUrl = prefs.getString('server_url') ?? '';
+    return true;
+  }
+
+  static Future<void> resetApp() async {
+    // Alle Freunde löschen
+    await _box.clear();
+    // Alle Einstellungen löschen
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.clear();
+    // Sample data flag zurücksetzen
+    // PIN löschen
+    await AuthService.deletePin();
   }
 }

@@ -5,6 +5,8 @@ import 'import_contacts_screen.dart';
 import 'import_birthdays_screen.dart';
 import 'package:http/http.dart' as http;
 import 'package:webdav_client/webdav_client.dart' as webdav;
+import '../services/auth_service.dart';
+import 'lock_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -273,6 +275,74 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
               trailing: const Icon(Icons.chevron_right, color: AppTheme.grey),
               onTap: () => _editPinTimeout(context),
+            ),
+          ),
+          const SizedBox(height: 16),
+          _SectionHeader(title: 'App-Verwaltung'),
+          Card(
+            child: Column(
+              children: [
+                ListTile(
+                  leading: const Icon(
+                    Icons.settings_backup_restore_outlined,
+                    color: AppTheme.teal,
+                  ),
+                  title: const Text('Einstellungen exportieren'),
+                  subtitle: const Text('Server, Owncloud, PIN-Timeout sichern'),
+                  trailing: const Icon(
+                    Icons.chevron_right,
+                    color: AppTheme.grey,
+                  ),
+                  onTap: () => _exportSettings(context),
+                ),
+                const Divider(height: 0.5, thickness: 0.5),
+                ListTile(
+                  leading: const Icon(
+                    Icons.settings_suggest_outlined,
+                    color: AppTheme.purple,
+                  ),
+                  title: const Text('Einstellungen importieren'),
+                  subtitle: const Text(
+                    'Gesicherte Einstellungen wiederherstellen',
+                  ),
+                  trailing: const Icon(
+                    Icons.chevron_right,
+                    color: AppTheme.grey,
+                  ),
+                  onTap: () => _importSettings(context),
+                ),
+                const Divider(height: 0.5, thickness: 0.5),
+                ListTile(
+                  leading: const Icon(
+                    Icons.lock_outline,
+                    color: AppTheme.purple,
+                  ),
+                  title: const Text('PIN ändern'),
+                  subtitle: const Text('Aktuellen PIN ändern'),
+                  trailing: const Icon(
+                    Icons.chevron_right,
+                    color: AppTheme.grey,
+                  ),
+                  onTap: () => _changePin(context),
+                ),
+                const Divider(height: 0.5, thickness: 0.5),
+                ListTile(
+                  leading: const Icon(
+                    Icons.delete_forever_outlined,
+                    color: AppTheme.redColor,
+                  ),
+                  title: const Text(
+                    'App zurücksetzen',
+                    style: TextStyle(color: AppTheme.redColor),
+                  ),
+                  subtitle: const Text('Alle Daten und Einstellungen löschen'),
+                  trailing: const Icon(
+                    Icons.chevron_right,
+                    color: AppTheme.grey,
+                  ),
+                  onTap: () => _resetApp(context),
+                ),
+              ],
             ),
           ),
           const SizedBox(height: 16),
@@ -637,6 +707,234 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ],
       ),
     );
+  }
+
+  Future<void> _exportSettings(BuildContext context) async {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const AlertDialog(
+        content: Row(
+          children: [
+            CircularProgressIndicator(),
+            SizedBox(width: 16),
+            Text('Exportiere Einstellungen...'),
+          ],
+        ),
+      ),
+    );
+    final path = await DatabaseService.exportSettings();
+    if (context.mounted) Navigator.pop(context);
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            path != null ? 'Einstellungen exportiert!' : 'Export abgebrochen',
+          ),
+          backgroundColor: path != null ? AppTheme.teal : AppTheme.grey,
+        ),
+      );
+    }
+  }
+
+  Future<void> _importSettings(BuildContext context) async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: const Text('Einstellungen importieren'),
+        content: const Text(
+          'Bestehende Einstellungen werden überschrieben. Fortfahren?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Abbrechen'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: AppTheme.purple),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Importieren'),
+          ),
+        ],
+      ),
+    );
+    if (confirm != true) return;
+
+    final success = await DatabaseService.importSettings();
+    if (context.mounted) {
+      setState(() {});
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            success ? 'Einstellungen importiert!' : 'Import abgebrochen',
+          ),
+          backgroundColor: success ? AppTheme.teal : AppTheme.grey,
+        ),
+      );
+    }
+  }
+
+  Future<void> _changePin(BuildContext context) async {
+    final currentController = TextEditingController();
+    final newController = TextEditingController();
+    final confirmController = TextEditingController();
+
+    await showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: const Text('PIN ändern'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: currentController,
+              decoration: const InputDecoration(
+                labelText: 'Aktueller PIN',
+                border: OutlineInputBorder(),
+              ),
+              keyboardType: TextInputType.number,
+              maxLength: 4,
+              obscureText: true,
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: newController,
+              decoration: const InputDecoration(
+                labelText: 'Neuer PIN',
+                border: OutlineInputBorder(),
+              ),
+              keyboardType: TextInputType.number,
+              maxLength: 4,
+              obscureText: true,
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: confirmController,
+              decoration: const InputDecoration(
+                labelText: 'Neuer PIN bestätigen',
+                border: OutlineInputBorder(),
+              ),
+              keyboardType: TextInputType.number,
+              maxLength: 4,
+              obscureText: true,
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Abbrechen'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: AppTheme.purple),
+            onPressed: () async {
+              final current = currentController.text;
+              final newPin = newController.text;
+              final confirm = confirmController.text;
+
+              if (!await AuthService.checkPin(current)) {
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Aktueller PIN ist falsch!'),
+                      backgroundColor: AppTheme.redColor,
+                    ),
+                  );
+                }
+                return;
+              }
+              if (newPin.length != 4) {
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Neuer PIN muss 4 Stellen haben!'),
+                      backgroundColor: AppTheme.redColor,
+                    ),
+                  );
+                }
+                return;
+              }
+              if (newPin != confirm) {
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('PINs stimmen nicht überein!'),
+                      backgroundColor: AppTheme.redColor,
+                    ),
+                  );
+                }
+                return;
+              }
+              await AuthService.setPin(newPin);
+              if (context.mounted) {
+                Navigator.pop(context);
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('PIN erfolgreich geändert!'),
+                    backgroundColor: AppTheme.teal,
+                  ),
+                );
+              }
+            },
+            child: const Text('Speichern'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _resetApp(BuildContext context) async {
+    final confirm1 = await showDialog<bool>(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: const Text('App zurücksetzen'),
+        content: const Text(
+          'Alle Freunde, Notizen, Einstellungen und der PIN werden unwiderruflich gelöscht.\n\nVorher Einstellungen und Daten exportieren!',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Abbrechen'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: AppTheme.redColor),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Weiter'),
+          ),
+        ],
+      ),
+    );
+    if (confirm1 != true) return;
+
+    final confirm2 = await showDialog<bool>(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: const Text('Wirklich zurücksetzen?'),
+        content: const Text(
+          'Diese Aktion kann nicht rückgängig gemacht werden!\n\nAlle Daten werden permanent gelöscht.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Abbrechen'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: AppTheme.redColor),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Ja, alles löschen'),
+          ),
+        ],
+      ),
+    );
+    if (confirm2 != true) return;
+
+    await DatabaseService.resetApp();
+    if (context.mounted) {
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(builder: (_) => LockScreen()),
+        (route) => false,
+      );
+    }
   }
 
   Future<void> _export(BuildContext context) async {

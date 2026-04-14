@@ -71,6 +71,7 @@ class Friend extends HiveObject {
   }
 
   String get statusColor {
+    if (isOverdue) return 'red';
     if (isDueSoon) return 'soon';
     return 'green';
   }

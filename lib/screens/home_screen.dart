@@ -8,8 +8,6 @@ import 'detail_screen.dart';
 import 'notes_screen.dart';
 import 'reminders_screen.dart';
 import 'edit_friend_screen.dart';
-import 'import_contacts_screen.dart';
-import 'import_birthdays_screen.dart';
 import 'settings_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -21,7 +19,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   int _currentTab = 0;
-  bool _requirePin = false;
+
   DateTime? _pausedAt;
 
   @override

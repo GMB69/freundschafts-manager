@@ -4,7 +4,6 @@ import '../services/database_service.dart';
 import '../models/friend.dart';
 import '../widgets/friend_card.dart';
 import 'detail_screen.dart';
-import '../services/database_service.dart';
 
 class RemindersScreen extends StatelessWidget {
   final VoidCallback onReload;
