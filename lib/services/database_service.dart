@@ -72,7 +72,12 @@ class DatabaseService {
   }
 
   static Future<void> addSampleData() async {
-    if (_box.isNotEmpty) return;
+    final prefs = await SharedPreferences.getInstance();
+    if (prefs.getBool('sample_data_added') == true) return;
+    if (_box.isNotEmpty) {
+      await prefs.setBool('sample_data_added', true);
+      return;
+    }
 
     final marcus = Friend()
       ..id = '1'
@@ -185,6 +190,7 @@ class DatabaseService {
     await saveFriend(marcus);
     await saveFriend(sarah);
     await saveFriend(thomas);
+    await prefs.setBool('sample_data_added', true);
   }
 
   static Future<void> exportAndOpenIcs({

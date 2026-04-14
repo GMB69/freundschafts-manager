@@ -46,14 +46,14 @@ class _EditFriendScreenState extends State<EditFriendScreen> {
     'Blau',
   ];
 
-  final List<int> _rhythmOptions = [7, 14, 21, 30, 60, 90];
+  final List<int> _rhythmOptions = [14, 21, 30, 60, 90, 180];
   final List<String> _rhythmLabels = [
-    'Wöchentlich',
     '2 Wochen',
     '3 Wochen',
     'Monatlich',
     '2 Monate',
     'Vierteljährlich',
+    'Halbjährlich',
   ];
 
   @override
