@@ -141,7 +141,7 @@ class _HeaderCard extends StatelessWidget {
               ),
               child: Center(
                 child: Text(
-                  friend.initials,
+                  friend.calculatedInitials,
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w500,
@@ -163,7 +163,7 @@ class _HeaderCard extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    'Freund seit ${friend.friendSince} · ${friend.location}',
+                    friend.location,
                     style: const TextStyle(fontSize: 13, color: AppTheme.grey),
                   ),
                 ],

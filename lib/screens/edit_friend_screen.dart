@@ -15,9 +15,7 @@ class _EditFriendScreenState extends State<EditFriendScreen> {
   final _formKey = GlobalKey<FormState>();
 
   late TextEditingController _nameController;
-  late TextEditingController _initialsController;
   late TextEditingController _locationController;
-  late TextEditingController _friendSinceController;
   late TextEditingController _birthdayController;
   late TextEditingController _primaryChannelController;
   late TextEditingController _secondaryChannelController;
@@ -61,9 +59,7 @@ class _EditFriendScreenState extends State<EditFriendScreen> {
     super.initState();
     final f = widget.friend;
     _nameController = TextEditingController(text: f?.name ?? '');
-    _initialsController = TextEditingController(text: f?.initials ?? '');
     _locationController = TextEditingController(text: f?.location ?? '');
-    _friendSinceController = TextEditingController(text: f?.friendSince ?? '');
     _birthdayController = TextEditingController(text: f?.birthday ?? '');
     _primaryChannelController = TextEditingController(
       text: f?.primaryChannel ?? 'Signal',
@@ -85,9 +81,7 @@ class _EditFriendScreenState extends State<EditFriendScreen> {
   @override
   void dispose() {
     _nameController.dispose();
-    _initialsController.dispose();
     _locationController.dispose();
-    _friendSinceController.dispose();
     _birthdayController.dispose();
     _primaryChannelController.dispose();
     _secondaryChannelController.dispose();
@@ -128,25 +122,11 @@ class _EditFriendScreenState extends State<EditFriendScreen> {
                   label: 'Name',
                   hint: 'z.B. Marcus A.',
                   required: true,
-                  onChanged: _autoFillInitials,
-                ),
-                _Field(
-                  controller: _initialsController,
-                  label: 'Initialen',
-                  hint: 'z.B. MA',
-                  required: true,
-                  maxLength: 2,
                 ),
                 _Field(
                   controller: _locationController,
                   label: 'Wohnort',
                   hint: 'z.B. Wien',
-                ),
-                _Field(
-                  controller: _friendSinceController,
-                  label: 'Freund seit (Jahr)',
-                  hint: 'z.B. 2015',
-                  keyboardType: TextInputType.number,
                 ),
                 _Field(
                   controller: _birthdayController,
@@ -310,16 +290,6 @@ class _EditFriendScreenState extends State<EditFriendScreen> {
     );
   }
 
-  void _autoFillInitials(String name) {
-    final parts = name.trim().split(' ');
-    if (parts.length >= 2) {
-      final initials = '${parts.first[0]}${parts.last[0]}'.toUpperCase();
-      _initialsController.text = initials;
-    } else if (parts.length == 1 && parts.first.isNotEmpty) {
-      _initialsController.text = parts.first[0].toUpperCase();
-    }
-  }
-
   void _addTag(String tag) {
     final t = tag.trim();
     if (t.isEmpty || _tags.contains(t)) return;
@@ -338,9 +308,9 @@ class _EditFriendScreenState extends State<EditFriendScreen> {
           ? DateTime.now().millisecondsSinceEpoch.toString()
           : friend.id
       ..name = _nameController.text.trim()
-      ..initials = _initialsController.text.trim().toUpperCase()
+      ..initials = ''
       ..location = _locationController.text.trim()
-      ..friendSince = _friendSinceController.text.trim()
+      ..friendSince = ''
       ..birthday = _birthdayController.text.trim()
       ..rhythmDays = _rhythmDays
       ..primaryChannel = _primaryChannelController.text.trim()

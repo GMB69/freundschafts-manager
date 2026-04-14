@@ -90,7 +90,7 @@ class _Avatar extends StatelessWidget {
       ),
       child: Center(
         child: Text(
-          friend.initials,
+          friend.calculatedInitials,
           style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w500,

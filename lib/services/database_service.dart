@@ -245,6 +245,10 @@ END:VCALENDAR''';
 
   static Future<String?> exportToJson() async {
     final friends = getAllFriends();
+    final exportMeta = {
+      'exportedAt': DateTime.now().toIso8601String(),
+      'version': '1.0',
+    };
     final data = friends
         .map(
           (f) => {
@@ -286,7 +290,8 @@ END:VCALENDAR''';
         )
         .toList();
 
-    final json = jsonEncode(data);
+    final export = {'meta': exportMeta, 'friends': data};
+    final json = jsonEncode(export);
     final String? path = await FilePicker.saveFile(
       dialogTitle: 'Freunde exportieren',
       fileName: 'freunde_backup_${DateTime.now().millisecondsSinceEpoch}.json',
@@ -295,7 +300,7 @@ END:VCALENDAR''';
     return path;
   }
 
-  static Future<int?> importFromJson() async {
+  static Future<int?> importFromJson({bool skipTimestampCheck = false}) async {
     final result = await FilePicker.pickFiles(
       type: FileType.custom,
       allowedExtensions: ['json'],
@@ -308,7 +313,27 @@ END:VCALENDAR''';
     if (bytes == null) return null;
 
     final json = utf8.decode(bytes);
-    final List<dynamic> data = jsonDecode(json);
+    final decoded = jsonDecode(json);
+
+    List<dynamic> data;
+    String? exportedAt;
+
+    if (decoded is Map && decoded.containsKey('friends')) {
+      data = decoded['friends'] as List<dynamic>;
+      exportedAt = decoded['meta']?['exportedAt'] as String?;
+    } else {
+      data = decoded as List<dynamic>;
+    }
+
+    if (data.isEmpty) return 0;
+
+    if (exportedAt != null && !skipTimestampCheck) {
+      final exportDate = DateTime.parse(exportedAt);
+      final lastModified = _getLastModified();
+      if (lastModified != null && lastModified.isAfter(exportDate)) {
+        return -(lastModified.millisecondsSinceEpoch ~/ 1000);
+      }
+    }
 
     int count = 0;
     for (final item in data) {
@@ -841,5 +866,17 @@ END:VCALENDAR''';
   static Future<void> savePinTimeout(int seconds) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setInt(_pinTimeoutKey, seconds);
+  }
+
+  static DateTime? _getLastModified() {
+    DateTime? latest;
+    for (final friend in getAllFriends()) {
+      if (friend.lastContact != null) {
+        if (latest == null || friend.lastContact!.isAfter(latest)) {
+          latest = friend.lastContact;
+        }
+      }
+    }
+    return latest;
   }
 }

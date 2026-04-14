@@ -264,14 +264,6 @@ class _ImportContactsScreenState extends State<ImportContactsScreen> {
       if (name.isEmpty) continue;
 
       final parts = name.split(' ');
-      String initials;
-      if (parts.length >= 2) {
-        initials = '${parts.first[0]}${parts.last[0]}'.toUpperCase();
-      } else if (parts.isNotEmpty && parts.first.isNotEmpty) {
-        initials = parts.first[0].toUpperCase();
-      } else {
-        initials = '?';
-      }
 
       final colors = ['coral', 'teal', 'amber', 'purple', 'blue'];
       final color = colors[name.codeUnitAt(0) % colors.length];

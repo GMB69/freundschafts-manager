@@ -11,13 +11,13 @@ class Friend extends HiveObject {
   late String name;
 
   @HiveField(2)
-  late String initials;
+  late String initials; // deprecated – wird automatisch aus Name berechnet
 
   @HiveField(3)
   late String location;
 
   @HiveField(4)
-  late String friendSince;
+  late String friendSince; // deprecated – nicht mehr verwendet
 
   @HiveField(5)
   late String birthday; // z.B. "03.04"
@@ -71,9 +71,18 @@ class Friend extends HiveObject {
   }
 
   String get statusColor {
-    if (isOverdue) return 'red';
     if (isDueSoon) return 'soon';
     return 'green';
+  }
+
+  String get calculatedInitials {
+    final parts = name.trim().split(' ');
+    if (parts.length >= 2) {
+      return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
+    } else if (parts.isNotEmpty && parts.first.isNotEmpty) {
+      return parts.first[0].toUpperCase();
+    }
+    return '?';
   }
 }
 

@@ -715,7 +715,60 @@ class _SettingsScreenState extends State<SettingsScreen> {
     try {
       final count = await DatabaseService.importFromJson();
       if (context.mounted) Navigator.pop(context);
-      if (context.mounted) {
+
+      if (count != null && count < 0) {
+        final localDate = DateTime.fromMillisecondsSinceEpoch((-count) * 1000);
+        final dateStr =
+            '${localDate.day.toString().padLeft(2, '0')}.${localDate.month.toString().padLeft(2, '0')}.${localDate.year} ${localDate.hour.toString().padLeft(2, '0')}:${localDate.minute.toString().padLeft(2, '0')}';
+        if (context.mounted) {
+          final confirm = await showDialog<bool>(
+            context: context,
+            builder: (_) => AlertDialog(
+              title: const Text('Warnung'),
+              content: Text(
+                'Die Import-Datei ist älter als deine aktuellen Daten (zuletzt geändert: $dateStr).\n\nTrotzdem importieren?',
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context, false),
+                  child: const Text('Abbrechen'),
+                ),
+                FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppTheme.redColor,
+                  ),
+                  onPressed: () => Navigator.pop(context, true),
+                  child: const Text('Trotzdem importieren'),
+                ),
+              ],
+            ),
+          );
+          if (confirm == true && context.mounted) {
+            showDialog(
+              context: context,
+              barrierDismissible: false,
+              builder: (_) => const AlertDialog(
+                content: Row(
+                  children: [
+                    CircularProgressIndicator(),
+                    SizedBox(width: 16),
+                    Text('Importiere...'),
+                  ],
+                ),
+              ),
+            );
+            final count2 = await DatabaseService.importFromJson(
+              skipTimestampCheck: true,
+            );
+            if (context.mounted) Navigator.pop(context);
+            if (context.mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text('${count2 ?? 0} Freunde importiert!')),
+              );
+            }
+          }
+        }
+      } else if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
