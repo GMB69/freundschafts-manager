@@ -129,6 +129,7 @@ class _FriendsTabState extends State<_FriendsTab> {
   String _filterTag = '';
   bool _sortAlpha = false;
   String _filterCategory = '';
+  String _filterRegion = '';
 
   @override
   Widget build(BuildContext context) {
@@ -143,6 +144,7 @@ class _FriendsTabState extends State<_FriendsTab> {
     if (_search.isNotEmpty ||
         _filterTag.isNotEmpty ||
         _filterCategory.isNotEmpty ||
+        _filterRegion.isNotEmpty ||
         _sortAlpha) {
       filtered = allFriends.where((f) {
         final matchSearch =
@@ -152,7 +154,9 @@ class _FriendsTabState extends State<_FriendsTab> {
         final matchCategory =
             _filterCategory.isEmpty ||
             (f.friendCategory ?? '') == _filterCategory;
-        return matchSearch && matchTag && matchCategory;
+        final matchRegion =
+            _filterRegion.isEmpty || f.location == _filterRegion;
+        return matchSearch && matchTag && matchCategory && matchRegion;
       }).toList();
       if (_sortAlpha) {
         filtered.sort((a, b) => a.name.compareTo(b.name));
@@ -220,6 +224,44 @@ class _FriendsTabState extends State<_FriendsTab> {
                 ),
               ),
             ],
+          ),
+          PopupMenuButton<String>(
+            icon: Icon(
+              Icons.public,
+              color: _filterRegion.isNotEmpty ? AppTheme.purple : null,
+            ),
+            tooltip: 'Nach Region filtern',
+            onSelected: (v) =>
+                setState(() => _filterRegion = v == _filterRegion ? '' : v),
+            itemBuilder: (_) {
+              final allRegions =
+                  DatabaseService.getAllFriends()
+                      .map((f) => f.location)
+                      .where((l) => l.isNotEmpty)
+                      .toSet()
+                      .toList()
+                    ..sort();
+              return [
+                const PopupMenuItem(value: '', child: Text('Alle anzeigen')),
+                ...allRegions.map(
+                  (r) => PopupMenuItem(
+                    value: r,
+                    child: Row(
+                      children: [
+                        if (_filterRegion == r)
+                          const Icon(
+                            Icons.check,
+                            size: 16,
+                            color: AppTheme.purple,
+                          ),
+                        if (_filterRegion == r) const SizedBox(width: 6),
+                        Text(r),
+                      ],
+                    ),
+                  ),
+                ),
+              ];
+            },
           ),
           PopupMenuButton<String>(
             icon: Icon(

@@ -724,7 +724,7 @@ class _InfoCard extends StatelessWidget {
             ),
             _InfoRow(label: 'Hauptkanal', value: friend.primaryChannel),
             _InfoRow(label: 'Weiterer Kanal', value: friend.secondaryChannel),
-            _InfoRow(label: 'Wohnort', value: friend.location),
+            _InfoRow(label: 'Region', value: friend.location),
             if (friend.phone.isNotEmpty)
               _InfoRow(
                 label: 'Telefon',
