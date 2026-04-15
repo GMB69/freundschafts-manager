@@ -85,7 +85,9 @@ class _Avatar extends StatelessWidget {
       width: 42,
       height: 42,
       decoration: BoxDecoration(
-        color: AppTheme.avatarBackground(friend.avatarColor),
+        color: (friend.friendCategory ?? '').isNotEmpty
+            ? AppTheme.categoryColorLight(friend.friendCategory!)
+            : AppTheme.avatarBackground(friend.avatarColor),
         shape: BoxShape.circle,
       ),
       child: Center(
@@ -94,7 +96,9 @@ class _Avatar extends StatelessWidget {
           style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w500,
-            color: AppTheme.avatarForeground(friend.avatarColor),
+            color: (friend.friendCategory ?? '').isNotEmpty
+                ? AppTheme.categoryColor(friend.friendCategory!)
+                : AppTheme.avatarForeground(friend.avatarColor),
           ),
         ),
       ),

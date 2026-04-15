@@ -34,13 +34,14 @@ class FriendAdapter extends TypeAdapter<Friend> {
       ..notes = (fields[14] as List).cast<FriendNote>()
       ..phone = fields[15] as String
       ..email = fields[16] as String
-      ..tags = (fields[17] as List).cast<String>();
+      ..tags = (fields[17] as List).cast<String>()
+      ..friendCategory = fields[18] as String?;
   }
 
   @override
   void write(BinaryWriter writer, Friend obj) {
     writer
-      ..writeByte(18)
+      ..writeByte(19)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
@@ -76,7 +77,9 @@ class FriendAdapter extends TypeAdapter<Friend> {
       ..writeByte(16)
       ..write(obj.email)
       ..writeByte(17)
-      ..write(obj.tags);
+      ..write(obj.tags)
+      ..writeByte(18)
+      ..write(obj.friendCategory);
   }
 
   @override

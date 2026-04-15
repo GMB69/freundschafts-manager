@@ -58,6 +58,9 @@ class Friend extends HiveObject {
   @HiveField(17)
   late List<String> tags;
 
+  @HiveField(18)
+  String? friendCategory;
+
   int get daysSinceContact {
     if (lastContact == null) return 9999;
     return DateTime.now().difference(lastContact!).inDays;

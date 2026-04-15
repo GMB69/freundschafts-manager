@@ -27,6 +27,7 @@ class _EditFriendScreenState extends State<EditFriendScreen> {
   final TextEditingController _tagInputController = TextEditingController();
   late int _rhythmDays;
   late String _avatarColor;
+  String _friendCategory = '';
 
   final List<String> _colorOptions = [
     'coral',
@@ -76,6 +77,7 @@ class _EditFriendScreenState extends State<EditFriendScreen> {
     );
     _rhythmDays = f?.rhythmDays ?? 14;
     _avatarColor = f?.avatarColor ?? 'teal';
+    _friendCategory = f?.friendCategory ?? '';
   }
 
   @override
@@ -132,6 +134,43 @@ class _EditFriendScreenState extends State<EditFriendScreen> {
                   controller: _birthdayController,
                   label: 'Geburtstag',
                   hint: 'TT.MM – z.B. 03.04',
+                ),
+              ],
+            ),
+
+            _SectionHeader(title: 'Freundschaftskategorie'),
+            _Card(
+              children: [
+                DropdownButtonFormField<String>(
+                  value: _friendCategory.isEmpty ? null : _friendCategory,
+                  decoration: const InputDecoration(
+                    hintText: 'Kategorie auswählen (optional)',
+                    border: OutlineInputBorder(),
+                    isDense: true,
+                  ),
+                  items: [
+                    const DropdownMenuItem(value: '', child: Text('– keine –')),
+                    ...AppTheme.friendCategories.keys.map(
+                      (cat) => DropdownMenuItem(
+                        value: cat,
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 12,
+                              height: 12,
+                              decoration: BoxDecoration(
+                                color: AppTheme.categoryColor(cat),
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Text(cat),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                  onChanged: (v) => setState(() => _friendCategory = v ?? ''),
                 ),
               ],
             ),
@@ -316,6 +355,7 @@ class _EditFriendScreenState extends State<EditFriendScreen> {
       ..primaryChannel = _primaryChannelController.text.trim()
       ..secondaryChannel = _secondaryChannelController.text.trim()
       ..avatarColor = _avatarColor
+      ..friendCategory = _friendCategory
       ..webLink = _webLinkController.text.trim()
       ..webLinkLabel = _webLinkLabelController.text.trim()
       ..phone = _phoneController.text.trim()

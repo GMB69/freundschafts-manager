@@ -402,6 +402,7 @@ END:VCALENDAR''';
         'webLinkLabel',
         'lastContact',
         'tags',
+        'friendCategory',
       ],
       ...friends.map(
         (f) => [
@@ -421,6 +422,7 @@ END:VCALENDAR''';
           f.webLinkLabel,
           f.lastContact?.toIso8601String() ?? '',
           f.tags.join(';'),
+          f.friendCategory ?? '',
         ],
       ),
     ];
@@ -492,6 +494,7 @@ END:VCALENDAR''';
                 .where((t) => t.isNotEmpty)
                 .toList()
           : (existing?.tags ?? []);
+      friend.friendCategory = val('friendCategory');
 
       if (existing == null) {
         friend

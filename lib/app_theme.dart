@@ -95,4 +95,46 @@ class AppTheme {
       margin: EdgeInsets.only(bottom: 8),
     ),
   );
+  static const Map<String, String> friendCategories = {
+    'Familie': 'red',
+    'Enge Freunde': 'purple',
+    'Freundeskreis': 'blue',
+    'Kinder/Familien': 'amber',
+    'Arbeit/Verein': 'teal',
+    'Sonstige': 'grey',
+  };
+
+  static Color categoryColor(String category) {
+    switch (category) {
+      case 'Familie':
+        return redColor;
+      case 'Enge Freunde':
+        return purple;
+      case 'Freundeskreis':
+        return blue;
+      case 'Kinder/Familien':
+        return amber;
+      case 'Arbeit/Verein':
+        return teal;
+      default:
+        return grey;
+    }
+  }
+
+  static Color categoryColorLight(String category) {
+    switch (category) {
+      case 'Familie':
+        return redLight;
+      case 'Enge Freunde':
+        return purpleLight;
+      case 'Freundeskreis':
+        return blueLight;
+      case 'Kinder/Familien':
+        return amberLight;
+      case 'Arbeit/Verein':
+        return tealLight;
+      default:
+        return greyLight;
+    }
+  }
 }

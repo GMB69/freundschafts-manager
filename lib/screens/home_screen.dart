@@ -128,6 +128,7 @@ class _FriendsTabState extends State<_FriendsTab> {
   bool _searching = false;
   String _filterTag = '';
   bool _sortAlpha = false;
+  String _filterCategory = '';
 
   @override
   Widget build(BuildContext context) {
@@ -139,13 +140,19 @@ class _FriendsTabState extends State<_FriendsTab> {
 
     final allFriends = [...overdue, ...soon, ...onTrack];
     List<Friend>? filtered;
-    if (_search.isNotEmpty || _filterTag.isNotEmpty || _sortAlpha) {
+    if (_search.isNotEmpty ||
+        _filterTag.isNotEmpty ||
+        _filterCategory.isNotEmpty ||
+        _sortAlpha) {
       filtered = allFriends.where((f) {
         final matchSearch =
             _search.isEmpty ||
             f.name.toLowerCase().contains(_search.toLowerCase());
         final matchTag = _filterTag.isEmpty || f.tags.contains(_filterTag);
-        return matchSearch && matchTag;
+        final matchCategory =
+            _filterCategory.isEmpty ||
+            (f.friendCategory ?? '') == _filterCategory;
+        return matchSearch && matchTag && matchCategory;
       }).toList();
       if (_sortAlpha) {
         filtered.sort((a, b) => a.name.compareTo(b.name));
@@ -169,21 +176,50 @@ class _FriendsTabState extends State<_FriendsTab> {
                 style: const TextStyle(fontSize: 16),
                 onChanged: (v) => setState(() => _search = v),
               )
-            : Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text('Freunde'),
-                  Text(
-                    '$overdueCount überfällig · $soonCount bald fällig',
-                    style: const TextStyle(fontSize: 12, color: AppTheme.grey),
-                  ),
-                ],
-              ),
+            : const Text('Freunde'),
         actions: [
           IconButton(
             icon: Icon(_sortAlpha ? Icons.sort_by_alpha : Icons.access_time),
             tooltip: _sortAlpha ? 'Alphabetisch' : 'Nach Dringlichkeit',
             onPressed: () => setState(() => _sortAlpha = !_sortAlpha),
+          ),
+          PopupMenuButton<String>(
+            icon: Icon(
+              Icons.people_outline,
+              color: _filterCategory.isNotEmpty ? AppTheme.purple : null,
+            ),
+            tooltip: 'Nach Kategorie filtern',
+            onSelected: (v) =>
+                setState(() => _filterCategory = v == _filterCategory ? '' : v),
+            itemBuilder: (_) => [
+              const PopupMenuItem(value: '', child: Text('Alle anzeigen')),
+              ...AppTheme.friendCategories.keys.map(
+                (cat) => PopupMenuItem(
+                  value: cat,
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 12,
+                        height: 12,
+                        decoration: BoxDecoration(
+                          color: AppTheme.categoryColor(cat),
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      if (_filterCategory == cat)
+                        const Icon(
+                          Icons.check,
+                          size: 16,
+                          color: AppTheme.purple,
+                        ),
+                      if (_filterCategory == cat) const SizedBox(width: 6),
+                      Text(cat),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ),
           PopupMenuButton<String>(
             icon: Icon(
