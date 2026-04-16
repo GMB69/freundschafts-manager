@@ -100,18 +100,33 @@ class _DetailScreenState extends State<DetailScreen> {
 
   void _onMeetingPlanned({
     required String title,
-    required DateTime date,
+    required DateTime dateTime,
     required String location,
+    required int durationMinutes,
   }) async {
+    // Als ContactEntry im Log speichern
+    final entry = ContactEntry()
+      ..description = title
+      ..date = dateTime
+      ..channel = 'Geplant';
+    friend.contactLog.insert(0, entry);
+    friend.contactLog.sort((a, b) => b.date.compareTo(a.date));
+    await friend.save();
+    setState(() {});
+
+    // ICS exportieren
     await DatabaseService.exportAndOpenIcs(
       title: title,
-      date: date,
+      date: dateTime,
       location: location,
       description: 'Geplant mit Freundschafts-Manager',
+      durationMinutes: durationMinutes,
     );
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Kalender wird geöffnet...')),
+        const SnackBar(
+          content: Text('Treffen gespeichert & Kalender wird geöffnet...'),
+        ),
       );
     }
   }
@@ -125,7 +140,18 @@ class _HeaderCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final days = friend.daysSinceContact;
-    final displayDays = days == 9999 ? '?' : days.toString();
+    final String displayDays;
+    final String displayLabel;
+    if (days == 9999) {
+      displayDays = '?';
+      displayLabel = 'Tage';
+    } else if (days < 0) {
+      displayDays = '−${(-days).toString()}';
+      displayLabel = 'Tage';
+    } else {
+      displayDays = days.toString();
+      displayLabel = 'Tage';
+    }
 
     return Card(
       child: Padding(
@@ -180,7 +206,7 @@ class _HeaderCard extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  'Tage',
+                  displayLabel,
                   style: TextStyle(
                     fontSize: 12,
                     color: counterColor.withValues(alpha: 0.7),
@@ -201,8 +227,9 @@ class _ActionButtons extends StatelessWidget {
   final Function(FriendNote) onNoteAdded;
   final Function({
     required String title,
-    required DateTime date,
+    required DateTime dateTime,
     required String location,
+    required int durationMinutes,
   })
   onMeetingPlanned;
 
@@ -403,60 +430,123 @@ class _ActionButtons extends StatelessWidget {
     );
     final locationController = TextEditingController();
     DateTime selectedDate = DateTime.now().add(const Duration(days: 7));
+    TimeOfDay selectedTime = const TimeOfDay(hour: 18, minute: 0);
+    int selectedDuration = 60; // Minuten
+
+    final durationOptions = [60, 90, 120, 180];
+    final durationLabels = {
+      '60': '1 Std',
+      '90': '1,5 Std',
+      '120': '2 Std',
+      '180': '3 Std',
+    };
 
     showDialog(
       context: context,
       builder: (_) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
           title: const Text('Treffen planen'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Titel',
-                style: TextStyle(fontSize: 12, color: AppTheme.grey),
-              ),
-              const SizedBox(height: 4),
-              TextField(
-                controller: titleController,
-                decoration: const InputDecoration(border: OutlineInputBorder()),
-              ),
-              const SizedBox(height: 12),
-              const Text(
-                'Datum',
-                style: TextStyle(fontSize: 12, color: AppTheme.grey),
-              ),
-              const SizedBox(height: 4),
-              OutlinedButton.icon(
-                onPressed: () async {
-                  final picked = await showDatePicker(
-                    context: context,
-                    initialDate: selectedDate,
-                    firstDate: DateTime.now(),
-                    lastDate: DateTime.now().add(const Duration(days: 365)),
-                  );
-                  if (picked != null) {
-                    setDialogState(() => selectedDate = picked);
-                  }
-                },
-                icon: const Icon(Icons.calendar_today, size: 16),
-                label: Text(DateFormat('dd.MM.yyyy').format(selectedDate)),
-              ),
-              const SizedBox(height: 12),
-              const Text(
-                'Ort / Idee',
-                style: TextStyle(fontSize: 12, color: AppTheme.grey),
-              ),
-              const SizedBox(height: 4),
-              TextField(
-                controller: locationController,
-                decoration: const InputDecoration(
-                  hintText: 'z.B. Café Hawelka...',
-                  border: OutlineInputBorder(),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Titel',
+                  style: TextStyle(fontSize: 12, color: AppTheme.grey),
                 ),
-              ),
-            ],
+                const SizedBox(height: 4),
+                TextField(
+                  controller: titleController,
+                  decoration: const InputDecoration(
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                const Text(
+                  'Datum & Uhrzeit',
+                  style: TextStyle(fontSize: 12, color: AppTheme.grey),
+                ),
+                const SizedBox(height: 4),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () async {
+                          final picked = await showDatePicker(
+                            context: context,
+                            initialDate: selectedDate,
+                            firstDate: DateTime.now(),
+                            lastDate: DateTime.now().add(
+                              const Duration(days: 365),
+                            ),
+                          );
+                          if (picked != null) {
+                            setDialogState(() => selectedDate = picked);
+                          }
+                        },
+                        icon: const Icon(Icons.calendar_today, size: 16),
+                        label: Text(
+                          DateFormat('dd.MM.yyyy').format(selectedDate),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () async {
+                          final picked = await showTimePicker(
+                            context: context,
+                            initialTime: selectedTime,
+                          );
+                          if (picked != null) {
+                            setDialogState(() => selectedTime = picked);
+                          }
+                        },
+                        icon: const Icon(Icons.access_time, size: 16),
+                        label: Text(
+                          '${selectedTime.hour.toString().padLeft(2, '0')}:${selectedTime.minute.toString().padLeft(2, '0')} Uhr',
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                const Text(
+                  'Dauer',
+                  style: TextStyle(fontSize: 12, color: AppTheme.grey),
+                ),
+                const SizedBox(height: 4),
+                DropdownButtonFormField<int>(
+                  value: selectedDuration,
+                  decoration: const InputDecoration(
+                    border: OutlineInputBorder(),
+                  ),
+                  items: durationOptions
+                      .map(
+                        (d) => DropdownMenuItem(
+                          value: d,
+                          child: Text(durationLabels[d.toString()] ?? '$d Min'),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: (v) => setDialogState(() => selectedDuration = v!),
+                ),
+                const SizedBox(height: 12),
+                const Text(
+                  'Ort / Idee',
+                  style: TextStyle(fontSize: 12, color: AppTheme.grey),
+                ),
+                const SizedBox(height: 4),
+                TextField(
+                  controller: locationController,
+                  decoration: const InputDecoration(
+                    hintText: 'z.B. Café Hawelka...',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+              ],
+            ),
           ),
           actions: [
             TextButton(
@@ -466,14 +556,22 @@ class _ActionButtons extends StatelessWidget {
             FilledButton(
               style: FilledButton.styleFrom(backgroundColor: AppTheme.purple),
               onPressed: () {
+                final dateTime = DateTime(
+                  selectedDate.year,
+                  selectedDate.month,
+                  selectedDate.day,
+                  selectedTime.hour,
+                  selectedTime.minute,
+                );
                 Navigator.pop(context);
                 onMeetingPlanned(
                   title: titleController.text,
-                  date: selectedDate,
+                  dateTime: dateTime,
                   location: locationController.text,
+                  durationMinutes: selectedDuration,
                 );
               },
-              child: const Text('.ics speichern'),
+              child: const Text('Speichern & in Kalender'),
             ),
           ],
         ),
@@ -847,8 +945,10 @@ class _LogCard extends StatelessWidget {
                         width: 8,
                         height: 8,
                         margin: const EdgeInsets.only(top: 4, right: 10),
-                        decoration: const BoxDecoration(
-                          color: AppTheme.grey,
+                        decoration: BoxDecoration(
+                          color: log.channel == 'Geplant'
+                              ? AppTheme.plannedBlue
+                              : AppTheme.grey,
                           shape: BoxShape.circle,
                         ),
                       ),

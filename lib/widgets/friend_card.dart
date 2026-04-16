@@ -65,11 +65,19 @@ class FriendCardWidget extends StatelessWidget {
   }
 
   String _buildLastContactText() {
+    final meeting = friend.nextMeeting;
+    if (meeting != null) {
+      final fmt = DateFormat('dd.MM.yyyy');
+      return 'Geplant: ${meeting.description} · ${fmt.format(meeting.date)}';
+    }
     if (friend.lastContact == null) return 'Noch kein Kontakt';
     final formatter = DateFormat('dd.MM');
     final dateStr = formatter.format(friend.lastContact!);
-    if (friend.contactLog.isNotEmpty) {
-      return 'Zuletzt: ${friend.contactLog.first.description} · $dateStr';
+    final realLogs = friend.contactLog
+        .where((e) => e.channel != 'Geplant')
+        .toList();
+    if (realLogs.isNotEmpty) {
+      return 'Zuletzt: ${realLogs.first.description} · $dateStr';
     }
     return 'Zuletzt: $dateStr';
   }
@@ -149,7 +157,14 @@ class _Counter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final displayDays = days == 9999 ? '?' : days.toString();
+    final String displayDays;
+    if (days == 9999) {
+      displayDays = '?';
+    } else if (days < 0) {
+      displayDays = '\u2212${(-days).toString()}'; // Unicode minus
+    } else {
+      displayDays = days.toString();
+    }
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [

@@ -62,12 +62,17 @@ class AppTheme {
     }
   }
 
+  static const Color plannedBlue = Color(0xFF42A5F5);
+  static const Color plannedBlueLight = Color(0xFFE3F2FD);
+
   static Color counterColor(String status) {
     switch (status) {
       case 'red':
         return redColor;
       case 'soon':
         return purple;
+      case 'planned':
+        return plannedBlue;
       default:
         return teal;
     }

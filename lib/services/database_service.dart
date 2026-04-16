@@ -207,11 +207,12 @@ class DatabaseService {
     required DateTime date,
     required String location,
     required String description,
+    int durationMinutes = 60,
   }) async {
     final now = DateTime.now();
     final stamp = _formatIcsDate(now);
     final start = _formatIcsDate(date);
-    final end = _formatIcsDate(date.add(const Duration(hours: 1)));
+    final end = _formatIcsDate(date.add(Duration(minutes: durationMinutes)));
     final uid = '${now.millisecondsSinceEpoch}@freundschaftsmanager';
 
     final ics =

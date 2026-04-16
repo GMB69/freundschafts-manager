@@ -127,7 +127,7 @@ class _EditFriendScreenState extends State<EditFriendScreen> {
                 ),
                 _Field(
                   controller: _locationController,
-                  label: 'Wohnort',
+                  label: 'Region',
                   hint: 'z.B. Wien',
                 ),
                 _Field(

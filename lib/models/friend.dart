@@ -61,19 +61,49 @@ class Friend extends HiveObject {
   @HiveField(18)
   String? friendCategory;
 
+  /// Nächstes geplantes Treffen (ContactEntry mit channel == 'Geplant' und Datum in der Zukunft oder heute)
+  ContactEntry? get nextMeeting {
+    final today = DateTime.now();
+    final todayDate = DateTime(today.year, today.month, today.day);
+    final upcoming = contactLog.where((e) {
+      if (e.channel != 'Geplant') return false;
+      final d = DateTime(e.date.year, e.date.month, e.date.day);
+      return !d.isBefore(todayDate);
+    }).toList();
+    if (upcoming.isEmpty) return null;
+    upcoming.sort((a, b) => a.date.compareTo(b.date));
+    return upcoming.first;
+  }
+
+  /// Tage seit letztem Kontakt (negativ = Tage bis geplantem Treffen)
   int get daysSinceContact {
+    final meeting = nextMeeting;
+    if (meeting != null) {
+      final today = DateTime.now();
+      final todayDate = DateTime(today.year, today.month, today.day);
+      final meetingDate = DateTime(
+        meeting.date.year,
+        meeting.date.month,
+        meeting.date.day,
+      );
+      return todayDate
+          .difference(meetingDate)
+          .inDays; // negativ wenn in Zukunft
+    }
     if (lastContact == null) return 9999;
     return DateTime.now().difference(lastContact!).inDays;
   }
 
-  bool get isOverdue => daysSinceContact > rhythmDays;
+  bool get isOverdue => nextMeeting == null && daysSinceContact > rhythmDays;
 
   bool get isDueSoon {
+    if (nextMeeting != null) return false;
     final daysRemaining = rhythmDays - daysSinceContact;
     return daysRemaining >= 0 && daysRemaining <= 7;
   }
 
   String get statusColor {
+    if (nextMeeting != null) return 'planned';
     if (isOverdue) return 'red';
     if (isDueSoon) return 'soon';
     return 'green';
