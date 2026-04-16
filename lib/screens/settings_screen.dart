@@ -1,3 +1,4 @@
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/material.dart';
 import '../services/database_service.dart';
 import '../app_theme.dart';
@@ -341,6 +342,32 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     color: AppTheme.grey,
                   ),
                   onTap: () => _resetApp(context),
+                ),
+                const Divider(height: 0.5, thickness: 0.5),
+                ListTile(
+                  leading: const Icon(
+                    Icons.replay_outlined,
+                    color: AppTheme.grey,
+                  ),
+                  title: const Text('Onboarding wiederholen'),
+                  subtitle: const Text('Nur zum Testen'),
+                  trailing: const Icon(
+                    Icons.chevron_right,
+                    color: AppTheme.grey,
+                  ),
+                  onTap: () async {
+                    final prefs = await SharedPreferences.getInstance();
+                    await prefs.setBool('onboarding_done', false);
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text(
+                            'Onboarding zurückgesetzt – App neu starten!',
+                          ),
+                        ),
+                      );
+                    }
+                  },
                 ),
               ],
             ),

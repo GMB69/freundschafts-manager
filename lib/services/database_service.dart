@@ -96,6 +96,7 @@ class DatabaseService {
       ..email = 'marcus@example.at'
       ..lastContact = DateTime.now().subtract(const Duration(days: 47))
       ..tags = ['Musik', 'Klettern']
+      ..friendCategory = 'Enge Freunde'
       ..contactLog = [
         ContactEntry()
           ..description = 'Anruf · 35 Min'
@@ -142,6 +143,7 @@ class DatabaseService {
       ..email = 'sarah@example.at'
       ..lastContact = DateTime.now().subtract(const Duration(days: 31))
       ..tags = ['Graz']
+      ..friendCategory = 'Freundeskreis'
       ..contactLog = [
         ContactEntry()
           ..description = 'Signal-Nachricht'
@@ -173,6 +175,7 @@ class DatabaseService {
       ..email = 'thomas@example.at'
       ..lastContact = DateTime.now().subtract(const Duration(days: 8))
       ..tags = ['Musik', 'Wien']
+      ..friendCategory = 'Enge Freunde'
       ..contactLog = [
         ContactEntry()
           ..description = 'Treffen · Kaffee Café Central'
@@ -191,6 +194,12 @@ class DatabaseService {
     await saveFriend(sarah);
     await saveFriend(thomas);
     await prefs.setBool('sample_data_added', true);
+  }
+
+  static Future<void> deleteSampleData() async {
+    await _box.delete('1');
+    await _box.delete('2');
+    await _box.delete('3');
   }
 
   static Future<void> exportAndOpenIcs({
@@ -358,6 +367,7 @@ END:VCALENDAR''';
         ..tags = (item['tags'] as List<dynamic>? ?? [])
             .map((t) => t.toString())
             .toList()
+        ..friendCategory = item['friendCategory'] as String? ?? ''
         ..contactLog = (item['contactLog'] as List<dynamic>? ?? [])
             .map(
               (e) => ContactEntry()
@@ -551,6 +561,7 @@ END:VCALENDAR''';
               'email': f.email,
               'lastContact': f.lastContact?.toIso8601String(),
               'tags': f.tags,
+              'friendCategory': f.friendCategory ?? '',
               'contactLog': f.contactLog
                   .map(
                     (e) => {
@@ -623,6 +634,7 @@ END:VCALENDAR''';
           ..tags = (item['tags'] as List<dynamic>? ?? [])
               .map((t) => t.toString())
               .toList()
+          ..friendCategory = item['friendCategory'] as String? ?? ''
           ..lastContact = item['lastContact'] != null
               ? DateTime.parse(item['lastContact'] as String)
               : null
@@ -744,6 +756,7 @@ END:VCALENDAR''';
               'email': f.email,
               'lastContact': f.lastContact?.toIso8601String(),
               'tags': f.tags,
+              'friendCategory': f.friendCategory ?? '',
               'contactLog': f.contactLog
                   .map(
                     (e) => {
@@ -825,6 +838,7 @@ END:VCALENDAR''';
           ..tags = (item['tags'] as List<dynamic>? ?? [])
               .map((t) => t.toString())
               .toList()
+          ..friendCategory = item['friendCategory'] as String? ?? ''
           ..lastContact = item['lastContact'] != null
               ? DateTime.parse(item['lastContact'] as String)
               : null
