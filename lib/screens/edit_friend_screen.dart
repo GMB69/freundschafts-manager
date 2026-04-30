@@ -127,7 +127,7 @@ class _EditFriendScreenState extends State<EditFriendScreen> {
                 ),
                 _Field(
                   controller: _locationController,
-                  label: 'Region',
+                  label: 'Wohnort',
                   hint: 'z.B. Wien',
                 ),
                 _Field(
@@ -210,7 +210,7 @@ class _EditFriendScreenState extends State<EditFriendScreen> {
                 _ChannelField(
                   controller: _secondaryChannelController,
                   label: 'Weiterer Kanal',
-                  hint: 'z.B. Anruf, SMS, Treffen',
+                  hint: 'z.B. Anruf, SMS, Mail',
                 ),
               ],
             ),
@@ -498,10 +498,9 @@ class _ChannelField extends StatelessWidget {
   final List<String> _suggestions = const [
     'Signal',
     'WhatsApp',
-    'Anruf',
     'SMS',
     'Mail',
-    'Treffen',
+    'Anruf',
   ];
 
   @override
