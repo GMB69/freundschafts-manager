@@ -1,0 +1,29 @@
+# Android
+android/key.properties
+android/local.properties
+android/.gradle/
+build/
+*.apk
+*.aab
+
+# Flutter
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+pubspec.lock
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Verschiedenes
+*.log
+.DS_Store
+freundschafts_manager_backup.ab
+ios/
+macos/
+linux/
+windows/
+web/
