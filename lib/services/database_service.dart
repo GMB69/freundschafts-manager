@@ -65,14 +65,18 @@ class DatabaseService {
 
   static List<Friend> getDueSoonFriends({bool showHidden = false}) {
     return getAllFriends()
-        .where((f) => !f.isOverdue && f.isDueSoon && (showHidden || !f.isHidden))
+        .where(
+          (f) => !f.isOverdue && f.isDueSoon && (showHidden || !f.isHidden),
+        )
         .toList()
       ..sort((a, b) => a.daysSinceContact.compareTo(b.daysSinceContact));
   }
 
   static List<Friend> getOnTrackFriends({bool showHidden = false}) {
     return getAllFriends()
-        .where((f) => !f.isOverdue && !f.isDueSoon && (showHidden || !f.isHidden))
+        .where(
+          (f) => !f.isOverdue && !f.isDueSoon && (showHidden || !f.isHidden),
+        )
         .toList()
       ..sort((a, b) => a.daysSinceContact.compareTo(b.daysSinceContact));
   }
@@ -375,6 +379,7 @@ END:VCALENDAR''';
             .map((t) => t.toString())
             .toList()
         ..friendCategory = item['friendCategory'] as String? ?? ''
+        ..isHidden = item['isHidden'] as bool? ?? false
         ..contactLog = (item['contactLog'] as List<dynamic>? ?? [])
             .map(
               (e) => ContactEntry()
@@ -569,6 +574,7 @@ END:VCALENDAR''';
               'lastContact': f.lastContact?.toIso8601String(),
               'tags': f.tags,
               'friendCategory': f.friendCategory ?? '',
+              'isHidden': f.isHidden,
               'contactLog': f.contactLog
                   .map(
                     (e) => {
@@ -642,6 +648,7 @@ END:VCALENDAR''';
               .map((t) => t.toString())
               .toList()
           ..friendCategory = item['friendCategory'] as String? ?? ''
+          ..isHidden = item['isHidden'] as bool? ?? false
           ..lastContact = item['lastContact'] != null
               ? DateTime.parse(item['lastContact'] as String)
               : null
@@ -764,6 +771,7 @@ END:VCALENDAR''';
               'lastContact': f.lastContact?.toIso8601String(),
               'tags': f.tags,
               'friendCategory': f.friendCategory ?? '',
+              'isHidden': f.isHidden,
               'contactLog': f.contactLog
                   .map(
                     (e) => {
@@ -846,6 +854,7 @@ END:VCALENDAR''';
               .map((t) => t.toString())
               .toList()
           ..friendCategory = item['friendCategory'] as String? ?? ''
+          ..isHidden = item['isHidden'] as bool? ?? false
           ..lastContact = item['lastContact'] != null
               ? DateTime.parse(item['lastContact'] as String)
               : null
