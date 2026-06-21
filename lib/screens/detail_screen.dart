@@ -1087,9 +1087,12 @@ class _LogCard extends StatelessWidget {
                 log.description = descController.text.trim();
                 log.date = selectedDate;
                 friend.contactLog.sort((a, b) => b.date.compareTo(a.date));
-                if (friend.contactLog.isNotEmpty) {
-                  friend.lastContact = friend.contactLog.first.date;
-                }
+                final realLogs = friend.contactLog
+                    .where((e) => e.channel != 'Geplant')
+                    .toList();
+                friend.lastContact = realLogs.isNotEmpty
+                    ? realLogs.first.date
+                    : null;
                 await friend.save();
                 Navigator.pop(context);
                 onChanged();
@@ -1117,12 +1120,13 @@ class _LogCard extends StatelessWidget {
             style: FilledButton.styleFrom(backgroundColor: AppTheme.redColor),
             onPressed: () async {
               friend.contactLog.removeAt(index);
-              if (friend.contactLog.isEmpty) {
-                friend.lastContact = null;
-              } else {
-                friend.contactLog.sort((a, b) => b.date.compareTo(a.date));
-                friend.lastContact = friend.contactLog.first.date;
-              }
+              friend.contactLog.sort((a, b) => b.date.compareTo(a.date));
+              final realLogs = friend.contactLog
+                  .where((e) => e.channel != 'Geplant')
+                  .toList();
+              friend.lastContact = realLogs.isNotEmpty
+                  ? realLogs.first.date
+                  : null;
               await friend.save();
               Navigator.pop(context);
               onChanged();

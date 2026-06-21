@@ -72,12 +72,15 @@ class FriendCardWidget extends StatelessWidget {
     }
     if (friend.lastContact == null) return 'Noch kein Kontakt';
     final formatter = DateFormat('dd.MM');
-    final dateStr = formatter.format(friend.lastContact!);
-    final realLogs = friend.contactLog.where((e) => e.channel != 'Geplant').toList();
+    // Neuesten echten (nicht geplanten) Log-Eintrag nach Datum sortiert nehmen
+    final realLogs =
+        friend.contactLog.where((e) => e.channel != 'Geplant').toList()
+          ..sort((a, b) => b.date.compareTo(a.date));
     if (realLogs.isNotEmpty) {
+      final dateStr = formatter.format(realLogs.first.date);
       return 'Zuletzt: ${realLogs.first.description} · $dateStr';
     }
-    return 'Zuletzt: $dateStr';
+    return 'Zuletzt: ${formatter.format(friend.lastContact!)}';
   }
 }
 

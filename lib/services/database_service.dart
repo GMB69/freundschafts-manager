@@ -46,8 +46,13 @@ class DatabaseService {
   }
 
   static Future<void> logContact(Friend friend, ContactEntry entry) async {
-    friend.lastContact = entry.date;
     friend.contactLog.insert(0, entry);
+    friend.contactLog.sort((a, b) => b.date.compareTo(a.date));
+    // lastContact nur auf echte (vergangene) Kontakte setzen, nicht auf geplante Treffen
+    final realLogs = friend.contactLog
+        .where((e) => e.channel != 'Geplant')
+        .toList();
+    friend.lastContact = realLogs.isNotEmpty ? realLogs.first.date : null;
     await friend.save();
   }
 
