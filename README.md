@@ -1,17 +1,14 @@
 # freundschafts_manager
 
-A new Flutter project.
+Android only.
 
-## Getting Started
+Der Freundschafts-Manager hilft dir, ganz ohne Social Media, deine Freundschaften zu pflegen und dich ins Tun zu bringen. Die App zeigt dir an, wie viele Tage seit dem letzten Kontakt mit einer Person vergangen sind, ob ein neuer Kontakt überfällig oder demnächst fällig ist, oder ob du gut im Rhythmus bist.
 
-This project is a starting point for a Flutter application.
+## Funktionen
 
-A few resources to get you started if this is your first Flutter project:
-
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+- Import der Kontakte aus deinem Handy (du wählst aus), Import von Geburtstagen aus einem Kalender (falls vorhanden), manuelles Anlegen von Freunden.
+- Filtern der Freunde nach Personengruppen (Familie, enge Freunde, erweiterter Freundeskreis, ...), nach Regionen, nach Stichworten, die du frei vergeben kannst.
+- Wähle die bevorzugten Kontaktkanäle je Person und in welchem Rythmus du den Kontakt mit dieser Person pflegen willst.
+- Öffne direkt aus der App den Whatsapp Chat, Signal, SMS, Mail oder die Telefon-App und trage Verabredungen im Kalender (CalDav) ein und lass dich an Verabredungen erinnen.
+- Sichere deine Daten lokal, auf einem lokalen Server, auf deinem Owncloud- oder Nextcloud-Server.
+- Exportiere und Importiere die Daten, um sie als CSV in größerem Umfang zu bearbeiten.
