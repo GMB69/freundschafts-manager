@@ -61,26 +61,45 @@ class DatabaseService {
     await friend.save();
   }
 
-  static List<Friend> getOverdueFriends({bool showHidden = false}) {
+  static List<Friend> getOverdueFriends({
+    bool showHidden = false,
+    bool onlyHidden = false,
+  }) {
     return getAllFriends()
-        .where((f) => f.isOverdue && (showHidden || !f.isHidden))
+        .where(
+          (f) =>
+              f.isOverdue &&
+              (onlyHidden ? f.isHidden : (showHidden || !f.isHidden)),
+        )
         .toList()
       ..sort((a, b) => b.daysSinceContact.compareTo(a.daysSinceContact));
   }
 
-  static List<Friend> getDueSoonFriends({bool showHidden = false}) {
+  static List<Friend> getDueSoonFriends({
+    bool showHidden = false,
+    bool onlyHidden = false,
+  }) {
     return getAllFriends()
         .where(
-          (f) => !f.isOverdue && f.isDueSoon && (showHidden || !f.isHidden),
+          (f) =>
+              !f.isOverdue &&
+              f.isDueSoon &&
+              (onlyHidden ? f.isHidden : (showHidden || !f.isHidden)),
         )
         .toList()
       ..sort((a, b) => a.daysSinceContact.compareTo(b.daysSinceContact));
   }
 
-  static List<Friend> getOnTrackFriends({bool showHidden = false}) {
+  static List<Friend> getOnTrackFriends({
+    bool showHidden = false,
+    bool onlyHidden = false,
+  }) {
     return getAllFriends()
         .where(
-          (f) => !f.isOverdue && !f.isDueSoon && (showHidden || !f.isHidden),
+          (f) =>
+              !f.isOverdue &&
+              !f.isDueSoon &&
+              (onlyHidden ? f.isHidden : (showHidden || !f.isHidden)),
         )
         .toList()
       ..sort((a, b) => a.daysSinceContact.compareTo(b.daysSinceContact));

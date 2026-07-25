@@ -500,7 +500,9 @@ class _ActionButtons extends StatelessWidget {
                           final picked = await showDatePicker(
                             context: context,
                             initialDate: selectedDate,
-                            firstDate: DateTime.now(),
+                            firstDate: DateTime.now().subtract(
+                              const Duration(days: 365),
+                            ),
                             lastDate: DateTime.now().add(
                               const Duration(days: 365),
                             ),
@@ -684,10 +686,10 @@ class _ActionButtons extends StatelessWidget {
                         initialDate:
                             reminderDate ??
                             DateTime.now().add(const Duration(days: 30)),
-                        firstDate: DateTime.now(),
-                        lastDate: DateTime.now().add(
-                          const Duration(days: 365 * 3),
+                        firstDate: DateTime.now().subtract(
+                          const Duration(days: 365),
                         ),
+                        lastDate: DateTime.now().add(const Duration(days: 365)),
                       );
                       if (picked != null) {
                         setDialogState(() => reminderDate = picked);
@@ -1064,8 +1066,10 @@ class _LogCard extends StatelessWidget {
                   final picked = await showDatePicker(
                     context: context,
                     initialDate: selectedDate,
-                    firstDate: DateTime(2000),
-                    lastDate: DateTime.now(),
+                    firstDate: DateTime.now().subtract(
+                      const Duration(days: 365),
+                    ),
+                    lastDate: DateTime.now().add(const Duration(days: 365)),
                   );
                   if (picked != null) {
                     setDialogState(() => selectedDate = picked);
@@ -1327,10 +1331,10 @@ class _NotesCard extends StatelessWidget {
                         initialDate:
                             reminderDate ??
                             DateTime.now().add(const Duration(days: 30)),
-                        firstDate: DateTime.now(),
-                        lastDate: DateTime.now().add(
-                          const Duration(days: 365 * 3),
+                        firstDate: DateTime.now().subtract(
+                          const Duration(days: 365),
                         ),
+                        lastDate: DateTime.now().add(const Duration(days: 365)),
                       );
                       if (picked != null) {
                         setDialogState(() => reminderDate = picked);

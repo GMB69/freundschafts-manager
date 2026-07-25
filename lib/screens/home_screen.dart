@@ -130,18 +130,20 @@ class _FriendsTabState extends State<_FriendsTab> {
   bool _sortAlpha = false;
   String _filterCategory = '';
   String _filterRegion = '';
-  bool _showHidden = false;
+  int _filterMode = 1; // 0=alle, 1=nur aktive, 2=nur passive
 
   @override
   void initState() {
     super.initState();
-    DatabaseService.getShowHidden().then((v) => setState(() => _showHidden = v));
+    DatabaseService.getShowHidden().then(
+      (v) => setState(() => _filterMode = v ? 0 : 1),
+    );
   }
 
-  void _toggleShowHidden() async {
-    final newVal = !_showHidden;
-    setState(() => _showHidden = newVal);
-    await DatabaseService.saveShowHidden(newVal);
+  void _cycleFilter() async {
+    final newMode = (_filterMode + 1) % 3;
+    setState(() => _filterMode = newMode);
+    await DatabaseService.saveShowHidden(newMode == 0);
   }
 
   Future<void> _toggleHidden(Friend friend) async {
@@ -152,9 +154,20 @@ class _FriendsTabState extends State<_FriendsTab> {
 
   @override
   Widget build(BuildContext context) {
-    final overdue = DatabaseService.getOverdueFriends(showHidden: _showHidden);
-    final soon = DatabaseService.getDueSoonFriends(showHidden: _showHidden);
-    final onTrack = DatabaseService.getOnTrackFriends(showHidden: _showHidden);
+    final showHidden = _filterMode != 1;
+    final onlyHidden = _filterMode == 2;
+    final overdue = DatabaseService.getOverdueFriends(
+      showHidden: showHidden,
+      onlyHidden: onlyHidden,
+    );
+    final soon = DatabaseService.getDueSoonFriends(
+      showHidden: showHidden,
+      onlyHidden: onlyHidden,
+    );
+    final onTrack = DatabaseService.getOnTrackFriends(
+      showHidden: showHidden,
+      onlyHidden: onlyHidden,
+    );
     final overdueCount = overdue.length;
     final soonCount = soon.length;
 
@@ -175,8 +188,16 @@ class _FriendsTabState extends State<_FriendsTab> {
             (f.friendCategory ?? '') == _filterCategory;
         final matchRegion =
             _filterRegion.isEmpty || f.location == _filterRegion;
-        final matchHidden = _showHidden || !f.isHidden;
-        return matchSearch && matchTag && matchCategory && matchRegion && matchHidden;
+        final matchHidden = _filterMode == 0
+            ? true
+            : _filterMode == 1
+            ? !f.isHidden
+            : f.isHidden;
+        return matchSearch &&
+            matchTag &&
+            matchCategory &&
+            matchRegion &&
+            matchHidden;
       }).toList();
       if (_sortAlpha) {
         filtered.sort((a, b) => a.name.compareTo(b.name));
@@ -204,11 +225,19 @@ class _FriendsTabState extends State<_FriendsTab> {
         actions: [
           IconButton(
             icon: Icon(
-              _showHidden ? Icons.visibility : Icons.visibility_off,
-              color: _showHidden ? AppTheme.purple : null,
+              _filterMode == 0 ? Icons.visibility : Icons.visibility_off,
+              color: _filterMode == 0
+                  ? null
+                  : _filterMode == 1
+                  ? AppTheme.plannedBlue
+                  : AppTheme.purple,
             ),
-            tooltip: _showHidden ? 'Passive ausblenden' : 'Passive anzeigen',
-            onPressed: _toggleShowHidden,
+            tooltip: _filterMode == 0
+                ? 'Alle angezeigt'
+                : _filterMode == 1
+                ? 'Nur Aktive'
+                : 'Nur Passive',
+            onPressed: _cycleFilter,
           ),
           IconButton(
             icon: Icon(_sortAlpha ? Icons.sort_by_alpha : Icons.access_time),
@@ -352,7 +381,8 @@ class _FriendsTabState extends State<_FriendsTab> {
                       return ListView.builder(
                         padding: const EdgeInsets.fromLTRB(16, 12, 16, 80),
                         itemCount: list.length,
-                        itemBuilder: (context, index) => _dismissibleCard(list[index]),
+                        itemBuilder: (context, index) =>
+                            _dismissibleCard(list[index]),
                       );
                     },
                   )
@@ -432,10 +462,7 @@ class _FriendsTabState extends State<_FriendsTab> {
           color: Colors.white,
         ),
       ),
-      child: FriendCardWidget(
-        friend: f,
-        onTap: () => _openDetail(context, f),
-      ),
+      child: FriendCardWidget(friend: f, onTap: () => _openDetail(context, f)),
     );
   }
 }
