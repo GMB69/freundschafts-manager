@@ -1,5 +1,6 @@
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/material.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import '../services/database_service.dart';
 import '../app_theme.dart';
 import 'import_contacts_screen.dart';
@@ -17,6 +18,16 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
+  String _version = '';
+
+  @override
+  void initState() {
+    super.initState();
+    PackageInfo.fromPlatform().then((info) {
+      setState(() => _version = info.version);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -378,7 +389,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             child: ListTile(
               leading: const Icon(Icons.info_outline, color: AppTheme.grey),
               title: const Text('Freundschafts-Manager'),
-              subtitle: const Text('Version 1.1.1'),
+              subtitle: Text('Version $_version'),
             ),
           ),
         ],

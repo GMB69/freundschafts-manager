@@ -50,6 +50,7 @@ dependencies:
   http: ^1.6.0
   shared_preferences: ^2.5.5
   webdav_client: ^1.2.2
+  package_info_plus: ^8.3.0
 
 dev_dependencies:
   flutter_test:
