@@ -89,10 +89,31 @@ class Friend extends HiveObject {
         meeting.date.month,
         meeting.date.day,
       );
-      return todayDate
-          .difference(meetingDate)
-          .inDays; // negativ wenn in Zukunft
+      return todayDate.difference(meetingDate).inDays;
     }
+
+    // Kein zukünftiges Treffen – prüfe ob ein vergangener Geplant-Eintrag
+    // neuerer als lastContact ist (Treffen hat stattgefunden aber wurde nicht markiert)
+    final today = DateTime.now();
+    final todayDate = DateTime(today.year, today.month, today.day);
+    final pastMeetings = contactLog.where((e) {
+      if (e.channel != 'Geplant') return false;
+      final d = DateTime(e.date.year, e.date.month, e.date.day);
+      return d.isBefore(todayDate);
+    }).toList();
+
+    if (pastMeetings.isNotEmpty) {
+      pastMeetings.sort((a, b) => b.date.compareTo(a.date));
+      final latestPastMeeting = pastMeetings.first.date;
+      // Nehme das neuere Datum: vergangenes Treffen oder lastContact
+      final effectiveLastContact = lastContact == null
+          ? latestPastMeeting
+          : latestPastMeeting.isAfter(lastContact!)
+          ? latestPastMeeting
+          : lastContact!;
+      return DateTime.now().difference(effectiveLastContact).inDays;
+    }
+
     if (lastContact == null) return 9999;
     return DateTime.now().difference(lastContact!).inDays;
   }

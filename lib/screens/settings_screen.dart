@@ -378,7 +378,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             child: ListTile(
               leading: const Icon(Icons.info_outline, color: AppTheme.grey),
               title: const Text('Freundschafts-Manager'),
-              subtitle: const Text('Version 1.0 · gebaut mit Flutter'),
+              subtitle: const Text('Version 1.1.1'),
             ),
           ),
         ],
